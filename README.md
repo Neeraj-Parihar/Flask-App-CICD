@@ -1,106 +1,203 @@
 # Flask App — AWS ECS Deployment
 
-A minimal Flask web application built for learning containerization and deployment to **AWS ECS (Elastic Container Service)**.
-
-Part of the [TrainWithShubham](https://github.com/TrainWithShubham) — DevOps Zero To Hero course.
+A lightweight **Flask web application** designed to demonstrate containerization with Docker and deployment on **Amazon Elastic Container Service (AWS ECS)**. This project showcases both single-stage and multi-stage Docker builds, making it suitable for learning modern containerization and cloud deployment practices.
 
 ![Python](https://img.shields.io/badge/Python-3.14-blue)
 ![Flask](https://img.shields.io/badge/Flask-3.1.1-green)
 ![Docker](https://img.shields.io/badge/Docker-Ready-2496ED)
 ![AWS ECS](https://img.shields.io/badge/AWS-ECS-FF9900)
 
+---
+
 ## Features
 
-- Responsive landing page with modern glassmorphism UI
-- `/health` endpoint for ECS load balancer health checks
-- Two Dockerfiles — simple and multistage (distroless)
+* Modern responsive landing page
+* Health check endpoint for load balancers
+* Dockerized application
+* Single-stage and multi-stage Docker builds
+* Ready for deployment on AWS ECS
+* Production-friendly containerization using Distroless images
+
+---
 
 ## Tech Stack
 
-| Component | Technology |
-|-----------|------------|
-| Framework | Flask 3.1.1 |
-| Runtime   | Python 3.14 |
-| Container | Docker (python-slim / distroless) |
-| Deploy    | AWS ECS |
+| Component          | Technology  |
+| ------------------ | ----------- |
+| Backend            | Flask 3.1.1 |
+| Language           | Python 3.14 |
+| Containerization   | Docker      |
+| Cloud Platform     | AWS ECS     |
+| Image Optimization | Distroless  |
+
+---
 
 ## Project Structure
 
-```
+```text
 flask-app-ecs/
-├── app.py                 # Flask app with routes
-├── run.py                 # Entry point (host 0.0.0.0, port 80)
-├── requirements.txt       # Python dependencies
+├── app.py
+├── run.py
+├── requirements.txt
 ├── templates/
-│   └── index.html         # Landing page
-├── Dockerfile             # Simple single-stage build
-└── Dockerfile-multi       # Multistage build with distroless
+│   └── index.html
+├── Dockerfile
+├── Dockerfile-multi
+└── README.md
 ```
 
-## Quick Start
+---
 
-### Run locally
+## Getting Started
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/Neeraj-Parihar/Flask-App-CICD.git
+
+cd <repository-name>
+```
+
+---
+
+### Run Locally
+
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
+```
+
+Start the application:
+
+```bash
 python run.py
 ```
 
-App runs at **http://localhost:80**.
+The application will be available at:
 
-### Run with Docker
+```
+http://localhost:80
+```
 
-**Simple build:**
+---
+
+## Run with Docker
+
+### Build the Docker Image
 
 ```bash
 docker build -t flask-app .
-docker run -p 80:80 flask-app
 ```
 
-**Multistage build (smaller, production-grade):**
+### Run the Container
+
+```bash
+docker run -d -p 80:80 flask-app
+```
+
+Visit:
+
+```
+http://localhost:80
+```
+
+---
+
+## Multi-Stage Docker Build
+
+Build the optimized production image:
 
 ```bash
 docker build -f Dockerfile-multi -t flask-app .
-docker run -p 80:80 flask-app
 ```
 
-## Dockerfiles Explained
+Run the container:
 
-### Simple (`Dockerfile`)
+```bash
+docker run -d -p 80:80 flask-app
+```
 
-Single-stage build using `python:3.14-slim`. Straightforward — copies everything, installs dependencies, runs the app. Good for development and learning.
+### Advantages
 
-### Multistage (`Dockerfile-multi`)
+* Smaller image size
+* Faster deployments
+* Improved security
+* Reduced attack surface
+* Better layer caching
 
-Two-stage build:
-1. **Builder stage** — installs dependencies into a separate directory using `python:3.14-slim`
-2. **Final stage** — copies only the app and deps into a `distroless` image
+---
 
-Benefits:
-- Smaller final image (no pip, no shell, no OS utilities)
-- Reduced attack surface — distroless images contain only the app and its runtime
-- Better layer caching — dependencies are copied before source code
+## Application Endpoints
 
-## Endpoints
+| Endpoint  | Method | Description           |
+| --------- | ------ | --------------------- |
+| `/`       | GET    | Home page             |
+| `/health` | GET    | Health check endpoint |
 
-| Route     | Method | Description                     |
-|-----------|--------|---------------------------------|
-| `/`       | GET    | Landing page                    |
-| `/health` | GET    | Health check (returns `Server is up and running`) |
+---
 
-## Deploy to AWS ECS
+## Deploying to AWS ECS
 
-High-level steps to deploy this app on ECS:
+### 1. Authenticate with Amazon ECR
 
-1. **Push image to ECR**
-   ```bash
-   aws ecr get-login-password --region <region> | docker login --username AWS --password-stdin <account-id>.dkr.ecr.<region>.amazonaws.com
-   docker tag flask-app:latest <account-id>.dkr.ecr.<region>.amazonaws.com/flask-app:latest
-   docker push <account-id>.dkr.ecr.<region>.amazonaws.com/flask-app:latest
-   ```
+```bash
+aws ecr get-login-password --region <region> | docker login --username AWS --password-stdin <account-id>.dkr.ecr.<region>.amazonaws.com
+```
 
-2. **Create ECS Task Definition** — specify the ECR image, port 80, memory/CPU limits
+### 2. Tag the Docker Image
 
-3. **Create ECS Service** — attach to a cluster, configure desired count, link to a load balancer
+```bash
+docker tag flask-app:latest <account-id>.dkr.ecr.<region>.amazonaws.com/flask-app:latest
+```
 
-4. **Configure ALB** — target group pointing to port 80, use `/health` as the health check path
+### 3. Push the Image
+
+```bash
+docker push <account-id>.dkr.ecr.<region>.amazonaws.com/flask-app:latest
+```
+
+### 4. Create an ECS Task Definition
+
+Configure:
+
+* Container image
+* CPU and memory allocation
+* Port mapping
+* Environment variables
+
+### 5. Create an ECS Service
+
+Deploy the task definition to an ECS cluster and configure the desired number of running tasks.
+
+### 6. Configure an Application Load Balancer
+
+* Create a Target Group
+* Forward traffic to port **80**
+* Configure the health check path as:
+
+```
+/health
+```
+
+---
+
+## Learning Objectives
+
+This project demonstrates:
+
+* Building Flask applications
+* Writing production-ready Dockerfiles
+* Multi-stage Docker builds
+* Distroless container images
+* Docker image optimization
+* Container deployment to AWS ECS
+* Basic cloud-native deployment workflow
+
+---
+
+## Author
+
+**Neeraj Parihar**
+
+GitHub: https://github.com/Neeraj-Parihar
